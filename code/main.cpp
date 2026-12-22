@@ -1,4 +1,4 @@
-#include <windows.h> // Windows/GLUT setup from the usable repository.
+#include <windows.h>
 #include <GL/glut.h>
 #include <cmath>
 #include <cstdarg>
@@ -7,8 +7,7 @@
 #include <ctime>
 #include <vector>
 
-// NEW CODE: A compact state-driven game loop replaces the prototype's
-// separate cover-page and scattered update functions.
+
 
 const int WIDTH = 800;
 const int HEIGHT = 600;
@@ -90,8 +89,7 @@ static void drawTriangle(float x1, float y1, float x2, float y2, float x3, float
 
 static void drawCircle(float cx, float cy, float radius)
 {
-    // NEW SYNTAX: GL_POLYGON loop is a small addition to draw polished wheels,
-    // rocks, boats and collectible circles.
+
     glBegin(GL_POLYGON);
     for (int i = 0; i < 36; ++i) {
         float angle = 2.0f * PI * i / 36.0f;
@@ -124,9 +122,8 @@ static void drawHeart(float cx, float cy, float size)
 {
     glPushMatrix();
     glTranslatef(cx, cy, 0.0f);
-    glScalef(size, size, 1.0f); // NEW: scale the original heart for this projection.
-    // REUSED: the two heart halves and their vertices come from health() in
-    // usable_repo/main.cpp; the color is supplied by the caller.
+    glScalef(size, size, 1.0f);
+
     glBegin(GL_POLYGON);
     glVertex2f(0,0.5f); glVertex2f(0.1248f,0.5541f);
     glVertex2f(0.2434f,0.5333f); glVertex2f(0.3162f,0.4397f);
@@ -147,15 +144,10 @@ static void drawHeart(float cx, float cy, float size)
 // OBJ-10
 static void drawHouse(float x, float y, float scale)
 {
-    // NEW: Map the original normalized house coordinates into world pixels.
     glPushMatrix();
     glTranslatef(x + 430.0f * scale, y + 230.0f * scale, 0.0f);
     glScalef(500.0f * scale, 500.0f * scale, 1.0f);
-    // REUSED: house faces, roof, door and window from Home() in usable_repo.
-    //// Building
 
-    //1ST HOUSE
-    //1st
     glPushMatrix();
     glBegin(GL_QUADS);
     glColor3f(0.501f,0.0f,.0f);
@@ -236,7 +228,6 @@ static void drawHouse(float x, float y, float scale)
 
     glEnd();
 	glPopMatrix();
-    // NEW: restore the world transformation for subsequent objects.
     glPopMatrix();
 }
 
@@ -364,8 +355,7 @@ static void drawRain()
     glDisable(GL_BLEND);
 }
 
-// NEW CODE: The world is divided into continuous 1100-unit sections. Drawing
-// the visible parts of adjacent sections makes transitions scroll past the car.
+
 // OBJ-16
 static void drawShop(float x, float y)
 {
@@ -458,7 +448,6 @@ static void drawRoad()
     glClear(GL_COLOR_BUFFER_BIT);
     const float sectionLength = 1100.0f;
     int first = static_cast<int>(worldProgress / sectionLength);
-    // Each section is positioned in world space, not reset at zone changes.
     for (int section = first; section <= first + 1; ++section) {
         int zone = section % 5;
         float base = section * sectionLength - worldProgress;
@@ -479,7 +468,6 @@ static void drawRoad()
             drawQuad(250, base, 269, top);
             drawQuad(531, base, 550, top);
         }
-        // A river/lake passes under the bridge, including water on both sides.
         if (zone == 4) {
             glColor3f(0.13f, 0.48f, 0.68f); drawQuad(0, base + 200, 800, base + 720);
             glColor3f(0.38f, 0.72f, 0.80f);
@@ -509,7 +497,6 @@ static void drawRoad()
             for (int street = 0; street < 3; ++street)
                 drawCityStreet(base + 245.0f + street * 275.0f);
         }
-        // Objects use the same world coordinates as their section.
         const int rowCount = cityZone ? 4 : 5;
         const float rowSpacing = cityZone ? 275.0f : 220.0f;
         for (int row = 0; row < rowCount; ++row) {
@@ -1036,7 +1023,6 @@ static void update(int)
         boatOffset += 1.5f;
         if (boatOffset >= 2.0f * PI / 0.012f) boatOffset -= 2.0f * PI / 0.012f;
 
-        // 16 ms timer; displayed speed is km/h, distance is metres.
         distanceTravelled += carSpeed * 15.0f * 0.016f / 3.6f;
         score = static_cast<int>(distanceTravelled) + bonusScore;
 
@@ -1109,7 +1095,6 @@ static void update(int)
 
         if (invulnerableFrames > 0) invulnerableFrames--;
 
-        // Reclaim expired objects rather than keeping every object ever spawned.
         for (size_t i = 0; i < obstacles.size(); ) {
             if (!obstacles[i].active) obstacles.erase(obstacles.begin() + i);
             else ++i;
